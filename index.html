@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chromemory</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+      .dark {
+        --bg: linear-gradient(135deg, #141e30, #243b55);
+
+        --bg2: #1b263b;
+        --bg3: #27374d;
+
+        --border: rgba(255, 255, 255, 0.08);
+        --border2: rgba(255, 255, 255, 0.12);
+
+        --txt: #f5f7fa;
+        --txt2: #c7d0d9;
+        --txt3: #7f8c99;
+
+        --btn: rgba(255, 255, 255, 0.06);
+
+        --card: rgba(15, 23, 42, 0.72);
+      }
+      .light {
+        --bg: linear-gradient(135deg, #fdf0d5, #f8cdda);
+        --bg2: #ffe5ec;
+        --bg3: #ffd6a5;
+
+        --border: #e6b980;
+        --border2: #e8cfae;
+
+        --txt: #2b2b2b;
+        --txt2: #5c4b51;
+        --txt3: #8a7b82;
+
+        --btn: rgba(255, 255, 255, 0.7);
+        --card: rgba(255, 248, 235, 0.75);
+      }
+      #app {
+        width: 100vw;
+        min-height: 100vh;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        transition: background 0.25s;
+      }
+
+      #card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 20px;
+        padding: clamp(16px, 4vw, 28px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 2.5vw, 16px);
+
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      #topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #left-stats {
+        display: flex;
+        gap: clamp(8px, 3vw, 16px);
+        font-size: clamp(12px, 3vw, 14px);
+        color: var(--txt2);
+      }
+      #left-stats b {
+        color: var(--txt);
+      }
+      #right-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #lvl {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 99px;
+        border: 1px solid var(--border2);
+        color: var(--txt2);
+        background: var(--bg3);
+      }
+      #theme-btn {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 99px;
+        border: 1px solid var(--border2);
+        background: var(--bg3);
+        color: var(--txt2);
+        cursor: pointer;
+      }
+
+      #lives-row {
+        font-size: clamp(16px, 5vw, 22px);
+        letter-spacing: 3px;
+        text-align: center;
+      }
+
+      #swatch {
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        transition: background 0.3s;
+        flex-shrink: 0;
+      }
+
+      #msg {
+        font-size: clamp(12px, 3.2vw, 14px);
+        color: var(--txt2);
+        text-align: center;
+        min-height: 36px;
+        line-height: 1.55;
+        padding: 0 4px;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--txt2);
+      }
+      .row label {
+        font-size: clamp(12px, 3vw, 14px);
+        width: 16px;
+        flex-shrink: 0;
+      }
+      .row input[type="range"] {
+        flex: 1;
+        height: 36px;
+        cursor: pointer;
+        accent-color: var(--txt);
+      }
+      .row span {
+        font-size: 12px;
+        color: var(--txt3);
+        width: 30px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      #btns {
+        display: flex;
+        gap: 10px;
+      }
+      #btns button {
+        flex: 1;
+        padding: clamp(10px, 3vw, 14px);
+        border-radius: 10px;
+        border: 1px solid var(--border2);
+        background: var(--btn);
+        color: var(--txt);
+        cursor: pointer;
+        font-size: clamp(13px, 3.5vw, 15px);
+        font-family: inherit;
+        transition: opacity 0.15s;
+        touch-action: manipulation;
+      }
+      #btns button:active {
+        opacity: 0.7;
+        transform: scale(0.97);
+      }
+      #primary {
+        font-weight: 600;
+      }
+      #hbtn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      #footer {
+        margin-top: 4px;
+        text-align: center;
+        font-size: 11px;
+        color: var(--txt2);
+
+        opacity: 0.8;
+      }
+
+      @media (min-height: 700px) {
+        #swatch {
+          aspect-ratio: 2/1;
+        }
+      }
+      @media (max-width: 360px) {
+        #card {
+          border-radius: 14px;
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="dark">
+      <div id="card">
+        <div id="topbar">
+          <div id="left-stats">
+            <span>Score: <b id="score">0</b></span>
+            <span>Round <b id="round">0</b></span>
+          </div>
+          <div id="right-top">
+            <span id="lvl">LVL 1</span>
+            <button id="theme-btn" onclick="toggleTheme()">☀ Light</button>
+          </div>
+        </div>
+
+        <div id="lives-row">❤️❤️❤️</div>
+        <div id="swatch"></div>
+        <div id="msg">Press Start to play</div>
+
+        <div class="row">
+          <label>R</label
+          ><input type="range" id="r" min="0" max="255" value="128" /><span
+            id="rv"
+            >128</span
+          >
+        </div>
+        <div class="row">
+          <label>G</label
+          ><input type="range" id="g" min="0" max="255" value="128" /><span
+            id="gv"
+            >128</span
+          >
+        </div>
+        <div class="row">
+          <label>B</label
+          ><input type="range" id="b" min="0" max="255" value="128" /><span
+            id="bv"
+            >128</span
+          >
+        </div>
+
+        <div id="btns">
+          <button id="primary" onclick="start()">Start</button>
+          <button id="hbtn" onclick="hint()">Hint</button>
+        </div>
+        <div id="footer">© 2026 Chromemory. All rights reserved.</div>
+      </div>
+    </div>
+
+    <script>
+      let target,
+        score = 0,
+        round = 0,
+        lives = 3,
+        phase = "idle",
+        timer,
+        hintUsed = false,
+        isDark = true;
+
+      const $ = (id) => document.getElementById(id);
+      const rnd = () => Math.floor(Math.random() * 256);
+      const hex = (r, g, b) =>
+        "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+      const dist = (a, b) =>
+        Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+
+      function toggleTheme() {
+        isDark = !isDark;
+        $("app").className = isDark ? "dark" : "light";
+        $("theme-btn").textContent = isDark ? "☀ Light" : "🌙 Dark";
+      }
+
+      function renderLives() {
+        $("lives-row").textContent =
+          "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+      }
+
+      function renderLevel() {
+        $("lvl").textContent = "LVL " + Math.min(10, Math.floor(round / 3) + 1);
+      }
+
+      function updateSliders() {
+        ["r", "g", "b"].forEach((c) => ($(c + "v").textContent = $(c).value));
+        if (phase === "pick") {
+          $("swatch").style.background = hex(
+            +$("r").value,
+            +$("g").value,
+            +$("b").value,
+          );
+          $("msg").textContent = hex(
+            +$("r").value,
+            +$("g").value,
+            +$("b").value,
+          );
+        }
+      }
+      ["r", "g", "b"].forEach((c) =>
+        $(c).addEventListener("input", updateSliders),
+      );
+
+      function start() {
+        if (phase === "gameover") {
+          score = 0;
+          round = 0;
+          lives = 3;
+          renderLives();
+        }
+        target = [rnd(), rnd(), rnd()];
+        hintUsed = false;
+        phase = "memorize";
+        $("primary").textContent = "Submit";
+        $("primary").onclick = submit;
+        $("hbtn").disabled = false;
+        $("swatch").style.background = hex(...target);
+        renderLevel();
+
+        let t = 3;
+        $("msg").textContent = "Memorize… " + t;
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => {
+          t--;
+          if (t > 0) {
+            $("msg").textContent = "Memorize… " + t;
+          } else {
+            clearInterval(timer);
+            phase = "pick";
+            $("swatch").style.background = "#808080";
+            ["r", "g", "b"].forEach((c) => ($(c).value = 128));
+            updateSliders();
+            $("msg").textContent = "Recreate it!";
+          }
+        }, 1000);
+      }
+
+      function hint() {
+        if (hintUsed || phase !== "pick") return;
+        hintUsed = true;
+        const band = (v) => (v < 85 ? "low" : v < 170 ? "mid" : "high");
+        $("msg").textContent =
+          "R: " +
+          band(target[0]) +
+          "  G: " +
+          band(target[1]) +
+          "  B: " +
+          band(target[2]) +
+          "  (−10 pts)";
+        $("hbtn").disabled = true;
+      }
+
+      function buildReason(t, g) {
+        const dr = t[0] - g[0],
+          dg = t[1] - g[1],
+          db = t[2] - g[2];
+        const parts = [];
+        if (Math.abs(dr) > 20)
+          parts.push(dr > 0 ? `more red (+${dr})` : `less red (${dr})`);
+        if (Math.abs(dg) > 20)
+          parts.push(dg > 0 ? `more green (+${dg})` : `less green (${dg})`);
+        if (Math.abs(db) > 20)
+          parts.push(db > 0 ? `more blue (+${db})` : `less blue (${db})`);
+        return parts.length ? "Needed " + parts.join(", ") : "Near perfect!";
+      }
+
+      function submit() {
+        if (phase !== "pick") return;
+        const guess = [+$("r").value, +$("g").value, +$("b").value];
+        const acc = Math.max(
+          0,
+          Math.round(100 - (dist(target, guess) / 441.67) * 100),
+        );
+        const pts = Math.max(0, hintUsed ? acc - 10 : acc);
+
+        score += pts;
+        round++;
+        if (acc < 40) lives = Math.max(0, lives - 1);
+
+        renderLives();
+        renderLevel();
+        $("score").textContent = score;
+        $("round").textContent = round;
+        $("swatch").style.background =
+          "linear-gradient(to right," +
+          hex(...target) +
+          " 50%," +
+          hex(...guess) +
+          " 50%)";
+
+        const emoji =
+          acc >= 90 ? "✨" : acc >= 70 ? "🎯" : acc >= 50 ? "👍" : "😬";
+        $("msg").textContent =
+          emoji +
+          " +" +
+          pts +
+          " pts (" +
+          acc +
+          "%) · " +
+          buildReason(target, guess);
+
+        phase = "result";
+
+        if (lives <= 0) {
+          $("msg").textContent =
+            "Game over! Score: " + score + " · " + buildReason(target, guess);
+          $("primary").textContent = "Play Again";
+          $("primary").onclick = () => {
+            phase = "gameover";
+            start();
+          };
+          $("hbtn").disabled = true;
+          phase = "gameover";
+        } else {
+          $("primary").textContent = "Next";
+          $("primary").onclick = start;
+        }
+      }
+
+      renderLives();
+    </script>
+  </body>
+</html>
